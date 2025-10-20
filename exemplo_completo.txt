@@ -1,0 +1,176 @@
+// Exemplo completo de código Java para teste do lexer
+/* Este arquivo demonstra todos os tipos de tokens
+   que o analisador léxico pode reconhecer */
+
+package com.exemplo;
+
+import java.util.*;
+import java.io.IOException;
+
+/**
+ * Classe de exemplo para demonstrar o lexer
+ */
+public class ExemploCompleto extends Object implements Runnable {
+    
+    // Variáveis de diferentes tipos
+    private static final int CONSTANTE = 42;
+    private static final long NUMERO_LONGO = 123456789L;
+    private static final float PI = 3.14159f;
+    private static final double E = 2.71828d;
+    private static final boolean ATIVO = true;
+    private static final char LETRA = 'A';
+    private static final String MENSAGEM = "Hello, World!";
+    
+    // Números em diferentes bases
+    private int decimal = 255;
+    private int hexadecimal = 0xFF;
+    private int octal = 0377;
+    
+    // Array e coleções
+    private int[] numeros = {1, 2, 3, 4, 5};
+    private List<String> lista = new ArrayList<>();
+    
+    /**
+     * Construtor padrão
+     */
+    public ExemploCompleto() {
+        super();
+        this.inicializar();
+    }
+    
+    /**
+     * Método principal
+     */
+    public static void main(String[] args) throws IOException {
+        ExemploCompleto exemplo = new ExemploCompleto();
+        
+        // Estruturas de controle
+        if (args.length > 0) {
+            System.out.println("Argumentos fornecidos:");
+            for (String arg : args) {
+                System.out.println("- " + arg);
+            }
+        } else {
+            System.out.println("Nenhum argumento fornecido");
+        }
+        
+        // Operações matemáticas
+        int a = 10, b = 20;
+        int soma = a + b;
+        int subtracao = a - b;
+        int multiplicacao = a * b;
+        int divisao = b / a;
+        int resto = b % a;
+        
+        // Operadores de comparação
+        boolean igual = (a == b);
+        boolean diferente = (a != b);
+        boolean menor = (a < b);
+        boolean maior = (a > b);
+        boolean menorIgual = (a <= b);
+        boolean maiorIgual = (a >= b);
+        
+        // Operadores lógicos
+        boolean resultado = (a > 0) && (b > 0);
+        boolean outra = (a < 0) || (b < 0);
+        boolean negacao = !resultado;
+        
+        // Operadores de incremento/decremento
+        a++;
+        ++b;
+        a--;
+        --b;
+        
+        // Operadores de atribuição
+        a += 5;
+        b -= 3;
+        a *= 2;
+        b /= 2;
+        a %= 3;
+        
+        // Operadores bitwise
+        int x = 5 & 3;  // AND
+        int y = 5 | 3;  // OR
+        int z = 5 ^ 3;  // XOR
+        int w = ~5;     // NOT
+        int shift1 = 5 << 2;  // Left shift
+        int shift2 = 20 >> 2; // Right shift
+        int shift3 = -20 >>> 2; // Unsigned right shift
+        
+        // Estrutura switch
+        switch (a) {
+            case 1:
+                System.out.println("Um");
+                break;
+            case 2:
+                System.out.println("Dois");
+                break;
+            default:
+                System.out.println("Outro");
+                break;
+        }
+        
+        // Loops
+        for (int i = 0; i < 10; i++) {
+            if (i % 2 == 0) continue;
+            System.out.print(i + " ");
+        }
+        
+        int contador = 0;
+        while (contador < 5) {
+            System.out.println("Contador: " + contador);
+            contador++;
+        }
+        
+        do {
+            System.out.println("Executado pelo menos uma vez");
+        } while (false);
+        
+        // Tratamento de exceções
+        try {
+            int resultado2 = 10 / 0;
+        } catch (ArithmeticException e) {
+            System.err.println("Erro: " + e.getMessage());
+        } finally {
+            System.out.println("Bloco finally executado");
+        }
+        
+        exemplo.run();
+    }
+    
+    private void inicializar() {
+        lista.add("Item 1");
+        lista.add("Item 2");
+        lista.add("Item 3");
+    }
+    
+    @Override
+    public void run() {
+        System.out.println("Executando thread...");
+        
+        // Operador ternário
+        String status = ATIVO ? "Ativo" : "Inativo";
+        System.out.println("Status: " + status);
+        
+        // Casting
+        double valorDouble = 3.14159;
+        int valorInt = (int) valorDouble;
+        
+        // instanceof
+        if (this instanceof Runnable) {
+            System.out.println("É uma instância de Runnable");
+        }
+        
+        // Literais especiais
+        Object obj = null;
+        char tab = '\t';
+        char newline = '\n';
+        char quote = '\"';
+        char backslash = '\\';
+        
+        // String com escapes
+        String texto = "Linha 1\nLinha 2\tTabulação\"Aspas\"\\Barra";
+        
+        System.out.println("Execução concluída!");
+    }
+}
