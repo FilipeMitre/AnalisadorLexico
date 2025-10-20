@@ -43,44 +43,19 @@ class JavaLexer:
         'transient', 'try', 'void', 'volatile', 'while'
     }
     
-    TOKEN_PATTERNS = [
-        # Comentários (ignorados)
-        (r'//[^\n]*', 'COMMENT'),
-        (r'/\*[\s\S]*?\*/', 'COMMENT'),
-        
-        # Literais String
-        (r'"([^"\\]|\\.)*"', 'STRING'),
-        
-        # Literais Char
-        (r"'([^'\\]|\\.)'", 'CHAR'),
-        
-        # Literais numéricos
-        (r'\b\d+\.\d+[fFdD]?\b', 'NUMBER'),
-        (r'\b0[xX][0-9a-fA-F]+[lL]?\b', 'NUMBER'),
-        (r'\b\d+[lL]?\b', 'NUMBER'),
-        
-        # Literais booleanos e null
-        (r'\b(true|false|null)\b', 'LITERAL'),
-        
-        # Operadores compostos (devem vir antes dos simples)
-        (r'(==|!=|<=|>=|&&|\|\||<<|>>|>>>|\+\+|--|->|\+=|-=|\*=|/=|%=|&=|\|=|\^=|<<=|>>=|>>>=)', 'OPERATOR'),
-        
-        # Operadores simples
-        (r'[+\-*/%=<>!&|^~?:]', 'OPERATOR'),
-        
-        # Delimitadores
-        (r'[(){}\[\];,.]', 'DELIMITER'),
-        
-        # Identificadores
-        (r'\b[a-zA-Z_$][a-zA-Z0-9_$]*\b', 'IDENTIFIER'),
-        
-        # Whitespace
-        (r'\s+', 'WHITESPACE'),
-    ]
-    
     def __init__(self):
         self.symbol_table = SymbolTable()
         self.output_tokens: List[str] = []
+    
+    def remove_comments(self, source: str) -> str:
+        """Remove todos os comentários do código fonte."""
+        # Remove comentários de múltiplas linhas /* ... */
+        source = re.sub(r'/\*.*?\*/', '', source, flags=re.DOTALL)
+        
+        # Remove comentários de linha única // ...
+        source = re.sub(r'//.*?$', '', source, flags=re.MULTILINE)
+        
+        return source
     
     def lex_file(self, filename: str) -> List[str]:
         """Lê um arquivo .txt com código Java e retorna lista de tokens."""
@@ -100,6 +75,41 @@ class JavaLexer:
         self.output_tokens = []
         self.symbol_table = SymbolTable()
         
+        # Remove comentários antes de processar
+        source = self.remove_comments(source)
+        
+        # Padrões de tokens (ordem importa!)
+        TOKEN_PATTERNS = [
+            # Literais String
+            (r'"([^"\\]|\\.)*"', 'STRING'),
+            
+            # Literais Char
+            (r"'([^'\\]|\\.)'", 'CHAR'),
+            
+            # Literais numéricos (mais específicos primeiro)
+            (r'\b\d+\.\d+[fFdD]?\b', 'NUMBER'),
+            (r'\b0[xX][0-9a-fA-F]+[lL]?\b', 'NUMBER'),
+            (r'\b\d+[lL]?\b', 'NUMBER'),
+            
+            # Literais booleanos e null
+            (r'\b(true|false|null)\b', 'LITERAL'),
+            
+            # Identificadores (DEVE vir ANTES dos operadores)
+            (r'\b[a-zA-Z_$][a-zA-Z0-9_$]*\b', 'IDENTIFIER'),
+            
+            # Operadores compostos (devem vir antes dos simples)
+            (r'(==|!=|<=|>=|&&|\|\||<<|>>|>>>|\+\+|--|->|\+=|-=|\*=|/=|%=|&=|\|=|\^=|<<=|>>=|>>>=)', 'OPERATOR'),
+            
+            # Operadores simples
+            (r'[+\-*/%=<>!&|^~?:]', 'OPERATOR'),
+            
+            # Delimitadores
+            (r'[(){}\[\];,.]', 'DELIMITER'),
+            
+            # Whitespace
+            (r'\s+', 'WHITESPACE'),
+        ]
+        
         lines = source.split('\n')
         
         for line in lines:
@@ -108,7 +118,7 @@ class JavaLexer:
             while column < len(line):
                 matched = False
                 
-                for pattern, token_type in self.TOKEN_PATTERNS:
+                for pattern, token_type in TOKEN_PATTERNS:
                     regex = re.compile(pattern)
                     match = regex.match(line, column)
                     
@@ -152,7 +162,7 @@ class JavaLexer:
                             # Operadores: = + - * / == != etc.
                             self.output_tokens.append(value)
                         
-                        # COMMENT e WHITESPACE são ignorados
+                        # WHITESPACE é ignorado
                         
                         column = match.end()
                         matched = True
@@ -187,7 +197,6 @@ class JavaLexer:
             'keywords': sum(1 for t in self.output_tokens if t in self.KEYWORDS),
             'numeros': sum(1 for t in self.output_tokens if t.startswith('number,')),
             'strings': sum(1 for t in self.output_tokens if t.startswith('string,')),
-            'operadores': sum(1 for t in self.output_tokens if t in ['+', '-', '*', '/', '=', '==', '!=', '<', '>', '<=', '>=', '&&', '||', '!', '++', '--', '+=', '-=', '*=', '/=', '%', '&', '|', '^', '~', '<<', '>>', '>>>', '?', ':']),
         }
         return stats
 
@@ -196,7 +205,7 @@ if __name__ == "__main__":
     lexer = JavaLexer()
     
     # Lê o arquivo .txt com código Java
-    tokens = lexer.lex_file("codigo2.txt")
+    tokens = lexer.lex_file("codigo_java.txt")
     
     # Imprime a lista de tokens
     lexer.print_tokens()
@@ -212,6 +221,3 @@ if __name__ == "__main__":
     for key, value in stats.items():
         print(f"{key}: {value}")
     print("="*50)
-    
-    # Opcional: salvar em arquivo
-    # lexer.save_tokens_to_file("tokens_output.txt")

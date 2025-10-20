@@ -1,0 +1,10 @@
+public class HelloWorld {
+    // Este é um comentário de linha
+    public static void main(String[] args) {
+        /* Este é um comentário
+           de múltiplas linhas */
+        int numero = 42; // comentário no final da linha
+        String mensagem = "Olá, mundo!";
+        System.out.println(mensagem);
+    }
+}
