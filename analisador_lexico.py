@@ -205,7 +205,7 @@ if __name__ == "__main__":
     lexer = JavaLexer()
     
     # Lê o arquivo .txt com código Java
-    tokens = lexer.lex_file("codigo_java.txt")
+    tokens = lexer.lex_file("exemplo_completo.txt")
     
     # Imprime a lista de tokens
     lexer.print_tokens()
